@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey
+from sqlalchemy import JSON, DateTime, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
@@ -29,11 +29,28 @@ class Metric(Base):
     rain_mm_h: Mapped[float]
 
 
-class InjectedFault (Base):
+class InjectedFault(Base):
+    """The true answer. Only for training and scoring, never for diagnosing."""
+
     __tablename__ = "injected_faults"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    link_id: Mapped[int] = mapped_column(ForeignKey("links.id"), index=True)
+    link_id: Mapped[int] = mapped_column(ForeignKey("links.id"))
     fault_type: Mapped[str]
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Alert(Base):
+    """A problem the AI found on its own, from the readings alone."""
+
+    __tablename__ = "alerts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    link_id: Mapped[int] = mapped_column(ForeignKey("links.id"), index=True)
+    diagnosis: Mapped[str]
+    confidence: Mapped[float]
+    reasons: Mapped[list] = mapped_column(JSON)
+    status: Mapped[str] = mapped_column(default="open")  # open or resolved
+    opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
