@@ -27,3 +27,13 @@ class Metric(Base):
     snr_db: Mapped[float | None]
     utilization_pct: Mapped[float]
     rain_mm_h: Mapped[float]
+
+
+class InjectedFault (Base):
+    __tablename__ = "injected_faults"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    link_id: Mapped[int] = mapped_column(ForeignKey("links.id"), index=True)
+    fault_type: Mapped[str]
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
